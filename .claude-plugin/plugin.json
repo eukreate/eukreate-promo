@@ -1,0 +1,23 @@
+{
+  "name": "promo",
+  "displayName": "EuKreate Promo",
+  "version": "0.1.0",
+  "description": "Turn your own recordings into a promo campaign with EuKreate Promo: upload a webinar, talk or demo, shape its topics and promos, render, write and schedule posts, and read results. Promo edits your own footage; you approve, release and publish in Promo.",
+  "author": {
+    "name": "EuKreate",
+    "email": "support@eukreate.com",
+    "url": "https://promo.eukreate.com"
+  },
+  "homepage": "https://promo.eukreate.com",
+  "repository": "https://github.com/eukreate/eukreate-promo",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "promo",
+    "marketing",
+    "social",
+    "mcp",
+    "eukreate"
+  ],
+  "privacyPolicyUrl": "https://promo.eukreate.com/privacy"
+}

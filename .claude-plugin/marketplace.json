@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "eukreate-promo",
+  "description": "EuKreate Promo for Claude: turn your own recordings into a promo campaign.",
+  "owner": {
+    "name": "EuKreate",
+    "email": "support@eukreate.com"
+  },
+  "plugins": [
+    {
+      "name": "promo",
+      "source": "./",
+      "description": "EuKreate Promo: upload a recording, shape its topics and promos, render, write and schedule posts. You release, approve and publish in Promo.",
+      "category": "productivity",
+      "homepage": "https://promo.eukreate.com"
+    }
+  ]
+}

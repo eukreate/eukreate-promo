@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "promo": {
+      "type": "http",
+      "url": "https://promo.eukreate.com/mcp"
+    }
+  }
+}
