@@ -28,6 +28,7 @@ import http.client
 import json
 import os
 import re
+import ssl
 import sys
 import time
 import urllib.error
@@ -37,7 +38,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any, BinaryIO, NoReturn
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 USER_AGENT = f"eukreate-promo-plugin/{VERSION}"
 SUFFIXES = (".mp4", ".m4v", ".mov")
 MAX_BYTES = 2 * 1024**3
@@ -49,6 +50,44 @@ LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1")
 
 NEW_ADDRESS = "Ask your assistant for a new upload address, then run this again."
 NEW_LINK = "Ask your assistant for a new download link."
+
+
+BUNDLES = (
+    "/etc/ssl/cert.pem",  # macOS, the BSDs
+    "/etc/ssl/certs/ca-certificates.crt",  # Debian, Ubuntu, Alpine
+    "/etc/pki/tls/certs/ca-bundle.crt",  # Fedora, RHEL
+)
+"""Where computers keep the certificates they trust, for a Python that brought none."""
+
+CERTIFICATE = (
+    "Python on this computer can't check Promo's certificate, so nothing was sent and the "
+    "link wasn't used. On a Mac, open your Python folder in Applications and run "
+    "'Install Certificates.command', then run the same command again."
+)
+
+_CONTEXT: ssl.SSLContext | None = None
+
+
+def tls() -> ssl.SSLContext:
+    """Python's own trust, or the computer's when Python has none (python.org on a Mac)."""
+    global _CONTEXT
+    if _CONTEXT is None:
+        context = ssl.create_default_context()
+        if not context.cert_store_stats().get("x509_ca") and not os.environ.get("SSL_CERT_FILE"):
+            for bundle in BUNDLES:
+                if os.path.isfile(bundle):
+                    context = ssl.create_default_context(cafile=bundle)
+                    break
+        _CONTEXT = context
+    return _CONTEXT
+
+
+def untrusted(exc: BaseException) -> bool:
+    """Whether a connection failed because the certificate couldn't be checked."""
+    reason = getattr(exc, "reason", exc)
+    return isinstance(reason, ssl.SSLCertVerificationError) or isinstance(
+        exc, ssl.SSLCertVerificationError
+    )
 
 
 class Failure(Exception):
@@ -125,7 +164,7 @@ def call(
         headers["Content-Type"] = "application/octet-stream"
     request = urllib.request.Request(url, data=body, method=method, headers=headers)
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as answer:
+        with urllib.request.urlopen(request, timeout=timeout, context=tls()) as answer:
             raw = answer.read()
     except urllib.error.HTTPError as exc:
         raw = exc.read() if exc.fp is not None else b""
@@ -138,6 +177,8 @@ def call(
             raise Failure("EXPIRED", f"This upload address has expired. {NEW_ADDRESS}") from exc
         raise Failure(code, message) from exc
     except (urllib.error.URLError, http.client.HTTPException, OSError) as exc:
+        if untrusted(exc):
+            raise Failure("CERTIFICATE", CERTIFICATE) from exc
         raise Transient(f"the connection dropped ({type(exc).__name__})") from exc
     try:
         value = json.loads(raw.decode("utf-8")) if raw else {}
@@ -296,7 +337,7 @@ def download(link: str, folder: Path, timeout: float = TIMEOUT) -> dict[str, Any
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     emit("downloading")
     try:
-        answer = urllib.request.urlopen(request, timeout=timeout)
+        answer = urllib.request.urlopen(request, timeout=timeout, context=tls())
     except urllib.error.HTTPError as exc:
         code, message = error_of(exc.code, exc.read() if exc.fp is not None else b"")
         if exc.code in (404, 410):
@@ -306,9 +347,10 @@ def download(link: str, folder: Path, timeout: float = TIMEOUT) -> dict[str, Any
             ) from exc
         raise Failure(code, message) from exc
     except (urllib.error.URLError, http.client.HTTPException, OSError) as exc:
-        raise Failure(
-            "NETWORK", f"The download didn't start: {type(exc).__name__}. {NEW_LINK}"
-        ) from exc
+        if untrusted(exc):
+            raise Failure("CERTIFICATE", CERTIFICATE) from exc
+        reason = getattr(exc, "reason", None) or type(exc).__name__
+        raise Failure("NETWORK", f"The download didn't start ({reason}). {NEW_LINK}") from exc
     with answer:
         target, handle = new_file(folder, filename_of(answer.headers.get("Content-Disposition")))
         written = 0
