@@ -15,7 +15,7 @@ uses it.
 
 ```
 /plugin marketplace add eukreate/eukreate-promo
-/plugin install promo@eukreate-promo
+/plugin install eukreate-promo@eukreate-promo
 ```
 
 The plugin adds:
@@ -25,11 +25,11 @@ The plugin adds:
   the assistant. Nothing secret is stored in the plugin. Run `/mcp` to sign in again or to see
   the connection.
 - **Skills:** `make-a-promo`, `review-my-campaign`, `fix-a-video`, `write-and-schedule-posts`,
-  `set-up-my-brand` and `promo-help`. Claude uses them when you ask for these things.
+  `set-up-my-brand` and `help`. Claude uses them when you ask for these things.
 - **Commands:**
-  - `/promo [file or project] [what it is for]` starts or continues a promo from a recording;
-  - `/promo-status [project]` says where a project stands and what is waiting for you;
-  - `/promo-review [project]` reviews a campaign: what is live, its results, what to change.
+  - `/eukreate-promo:start [file or project] [what it is for]` starts or continues a promo from a recording;
+  - `/eukreate-promo:status [project]` says where a project stands and what is waiting for you;
+  - `/eukreate-promo:review [project]` reviews a campaign: what is live, its results, what to change.
 - **`scripts/upload.py`**, which sends a recording from your computer to Promo and saves a
   released promo's ZIP. Claude runs it for you; it needs only Python 3.10 or later.
 
@@ -72,15 +72,18 @@ It may, as you, in your company and within your plan:
 - give you a player link to watch a draft, a download link for a released promo, and an
   upload address.
 
-It may not, ever. For each of these it gives you a link to the exact screen in Promo, where
-you do it yourself, signed in:
+It may not, ever. For each of these Promo asks you itself: in a dialog in your assistant,
+where it can show one, with Promo's own words and only your
+answer applied; otherwise a link to the exact screen in Promo, where you do it yourself,
+signed in. Connecting a channel opens Promo's connect page, where you sign in to the network:
 
 - confirm who appears in a video, or settle privacy findings;
 - release a video (a release records your consent);
 - approve or publish a post, launch a campaign, or turn on Auto-post;
 - connect a channel, change privacy settings, delete anything, or change your plan.
 
-A link lasts 24 hours and opens only for you. Private lines, topics marked to skip and privacy
+A dialog answer is used once and recorded in Promo as confirmed in your assistant. A link
+lasts 24 hours and opens only for you. Private lines, topics marked to skip and privacy
 findings never leave Promo as text; no image of a frame, face or logo is ever sent to the
 assistant.
 

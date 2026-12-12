@@ -6,9 +6,13 @@
     "name": "EuKreate",
     "email": "support@eukreate.com"
   },
+  "renames": {
+    "promo": "eukreate-promo"
+  },
   "plugins": [
     {
-      "name": "promo",
+      "name": "eukreate-promo",
+      "displayName": "EuKreate Promo",
       "source": "./",
       "description": "EuKreate Promo: upload a recording, shape its topics and promos, render, write and schedule posts. You release, approve and publish in Promo.",
       "category": "productivity",
